@@ -1,7 +1,7 @@
 const config = {
   emulatorAddress: 'http://10.0.2.2:3000', // Default address for Android emulator
-  apiTestAddress: 'http://localhost:3000',//'https://lt0clq58fh.execute-api.us-east-1.amazonaws.com',
-  apiPath: '/observations'
-}
+  apiTestAddress: 'http://10.0.2.2:3000', // 'https://lt0clq58fh.execute-api.us-east-1.amazonaws.com',
+  apiPath: '/observations',
+};
 
-export default config
+export default config;

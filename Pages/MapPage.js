@@ -1,36 +1,38 @@
-import React, { useState, useEffect } from 'react'
-import { View, StyleSheet, TouchableOpacity } from 'react-native'
-import MapView, { PROVIDER_GOOGLE } from 'react-native-maps'
-import { getLocationPins } from '../utils/APICalls'
-import CustomMarker from '../components/CustomMarker'
-import PropTypes from 'prop-types'
-import { useIsFocused } from '@react-navigation/native'
-import Icon from 'react-native-vector-icons/Feather'
+import React, {useState, useEffect} from 'react';
+import {View, StyleSheet, TouchableOpacity} from 'react-native';
+import MapView, {PROVIDER_GOOGLE} from 'react-native-maps';
+import {getLocationPins} from '../utils/APICalls';
+import CustomMarker from '../components/CustomMarker';
+import PropTypes from 'prop-types';
+import {useIsFocused} from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/Feather';
 
 const MapPage = () => {
-  const [apiCoordinates, setApiCoordinates] = useState([])
-  const [mapKey, setMapKey] = useState(0)
-  const isFocused = useIsFocused()
+  const [apiObservations, setApiObservations] = useState([]);
+  const [mapKey, setMapKey] = useState(0);
+  const isFocused = useIsFocused();
 
   const fetchPins = async () => {
     try {
-      const coordinates = await getLocationPins()
-      coordinates && setApiCoordinates(coordinates)
+      const coordinates = await getLocationPins();
+      coordinates && setApiObservations(coordinates);
     } catch (error) {
-      console.error('Error fetching API data: ', error)
+      console.error('Error fetching API data: ', error);
     }
-  }
+  };
 
   useEffect(() => {
     if (isFocused) {
-      fetchPins()
+      fetchPins();
     }
-  }, [isFocused]) // Update when the screen is focused
+  }, [isFocused]); // Update when the screen is focused
 
   const refreshMap = () => {
-    setMapKey(prevKey => prevKey + 1)
-    fetchPins()
-  }
+    setMapKey(prevKey => prevKey + 1);
+    fetchPins();
+  };
+
+  // console.log(apiObservations.map((coordinate, index) => {}));
 
   return (
     <View style={styles.mapContainer}>
@@ -46,50 +48,49 @@ const MapPage = () => {
           latitude: 38.5449,
           longitude: -106.9329,
           latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421
-        }}
-      >
-        {apiCoordinates.map((coordinate, index) => (
-          <CustomMarker key={index} data={coordinate} />
+          longitudeDelta: 0.0421,
+        }}>
+        {apiObservations.map((observation, index) => (
+          <CustomMarker key={index} data={observation} />
         ))}
       </MapView>
       <View style={styles.refreshButtonContainer}>
         <TouchableOpacity style={styles.refreshButton} onPress={refreshMap}>
-        <Icon name="refresh-ccw" size={30} color="black" />
+          <Icon name="refresh-ccw" size={30} color="black" />
         </TouchableOpacity>
       </View>
     </View>
-  )
-}
+  );
+};
 
 MapPage.propTypes = {
-  observation: PropTypes.object
-}
+  observation: PropTypes.object,
+};
 
 const styles = StyleSheet.create({
   mapContainer: {
-    flex: 1
+    flex: 1,
   },
   refreshButton: {
     backgroundColor: 'white',
     padding: 12,
-    borderRadius: 10
+    borderRadius: 10,
   },
   buttonText: {
     color: 'black',
     textAlign: 'center',
-    fontSize: 18
+    fontSize: 18,
   },
   refreshButtonContainer: {
     position: 'absolute',
     bottom: 20,
     left: 250,
     right: 0,
-    alignItems: 'center'
+    alignItems: 'center',
   },
   map: {
-    ...StyleSheet.absoluteFillObject
-  }
-})
+    ...StyleSheet.absoluteFillObject,
+  },
+});
 
-export default MapPage
+export default MapPage;

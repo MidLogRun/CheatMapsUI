@@ -1,74 +1,78 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { Marker, Callout } from 'react-native-maps'
-import { ColorCode } from './ColorCode'
-import { FormatDate } from '../utils/FormatDate'
-import { View, Text, StyleSheet, Modal, TouchableOpacity } from 'react-native'
-import PropTypes from 'prop-types'
-import { simplifyJson } from '../utils/simplifyJson'
-import Icon from 'react-native-vector-icons/FontAwesome6'
-import FetchS3Image from '../utils/FetchS3Image'
-import { loadUserID } from '../utils/UserID'
+import React, {useState, useRef, useEffect} from 'react';
+import {Marker, Callout} from 'react-native-maps';
+import {ColorCode} from './ColorCode';
+import {FormatDate} from '../utils/FormatDate';
+import {View, Text, StyleSheet, Modal, TouchableOpacity} from 'react-native';
+import PropTypes from 'prop-types';
+import {simplifyJson} from '../utils/simplifyJson';
+import Icon from 'react-native-vector-icons/FontAwesome6';
+import FetchS3Image from '../utils/FetchS3Image';
+import {loadUserID} from '../utils/UserID';
 
-const CustomMarker = ({ data }) => {
+const CustomMarker = ({data}) => {
   if (!data) {
-    return null
+    return null;
   }
-  const [modalVisible, setModalVisible] = useState(false)
-  const parsedData = simplifyJson(data)
-  const [userID, setUserID] = useState(null)
-  const markerRef = useRef(null)
+  const [modalVisible, setModalVisible] = useState(false);
+  // const parsedData = simplifyJson(data)
+  const [userID, setUserID] = useState(null);
+  const markerRef = useRef(null);
 
   const calloutPress = () => {
-    setModalVisible(true)
-  }
+    setModalVisible(true);
+  };
 
   const closeModal = () => {
-    setModalVisible(false)
-  }
+    setModalVisible(false);
+  };
 
-  const observationDate = FormatDate(parsedData.timestamp)
-  loadUserID(setUserID)
-  const checkUserID = userID === parsedData.UserID
-  const renderCallout = observationDate.recent && checkUserID
+  const observationDate = FormatDate(data.timestamp);
+  loadUserID(setUserID);
+  const checkUserID = userID === data.UserID;
+  const renderCallout = observationDate.recent && checkUserID;
 
   useEffect(() => {
-    if (renderCallout && markerRef.current && markerRef.current.showCallout) {
-      markerRef.current.showCallout()
+    // if (renderCallout && markerRef.current && markerRef.current.showCallout) {
+    //   markerRef.current.showCallout()
+    // }
+    if (true) {
+      markerRef.current.showCallout();
     }
-  }, [renderCallout])
+  }, [renderCallout]);
+
+  // console.log("parseFloat Lat", parseFloat(data.coords.latitude))
+  // console.log("parseFloat Long", parseFloat(data.coords.longitude))
 
   return (
     <Marker
       coordinate={{
-        latitude: parseFloat(parsedData.coords.latitude),
-        longitude: parseFloat(parsedData.coords.longitude)
+        latitude: parseFloat(data.coords.latitude),
+        longitude: parseFloat(data.coords.longitude),
       }}
       ref={markerRef}
-      pinColor={ColorCode(parsedData.VerificationRating ? parsedData.VerificationRating : '1')}
-    >
-      <Callout tooltip onPress={calloutPress} style={{ flex: 1 }}>
+      pinColor={ColorCode(
+        1 /*data.verificationRating ? data.verificationRating : '1'*/,
+      )}>
+      <Callout tooltip onPress={calloutPress} style={{flex: 1}}>
         <View style={styles.calloutContainer}>
           <Text style={styles.calloutText}>
-            {`Observation made on: ${observationDate.formattedDate}\n`}
-            {`Size: ${parsedData.Notes.acres}\n`}
-            {`Cover: ${parsedData.Notes.cover}\n`}
-            {`Notes: ${parsedData.Notes.description}\n`}
+            {`Observation made on: ${observationDate}\n`}
+            {/*{`Size: ${parsedData.Notes.acres}\n`}*/}
+            {/*{`Cover: ${parsedData.Notes.cover}\n`}*/}
+            {`Notes: ${data.notes}\n`}
           </Text>
-          <Text style={styles.calloutTextCentered}>
-            {'Tap to view image'}
-          </Text>
+          <Text style={styles.calloutTextCentered}>{'Tap to view image'}</Text>
         </View>
         {/* Image popup */}
-        <Modal
-          animationType="slide"
-          visible={modalVisible}
-        >
+        <Modal animationType="slide" visible={modalVisible}>
           <View style={styles.modalContainer}>
             <FetchS3Image
-              imageURL={parsedData.observationImageURL}
+              imageURL={data.imageLocation}
               closeModal={closeModal}
             />
-            <TouchableOpacity style={styles.modalExitButton} onPress={closeModal}>
+            <TouchableOpacity
+              style={styles.modalExitButton}
+              onPress={closeModal}>
               <View style={styles.iconContainer}>
                 <Icon name="x" size={25} color="black" />
               </View>
@@ -77,33 +81,33 @@ const CustomMarker = ({ data }) => {
         </Modal>
       </Callout>
     </Marker>
-  )
-}
+  );
+};
 
 CustomMarker.propTypes = {
-  data: PropTypes.object.isRequired
-}
+  data: PropTypes.object.isRequired,
+};
 
 const styles = StyleSheet.create({
   calloutContainer: {
     borderRadius: 10,
     backgroundColor: 'white',
     padding: 4,
-    width: 250
+    width: 250,
   },
   calloutText: {
     fontSize: 16,
-    color: 'black'
+    color: 'black',
   },
   calloutTextCentered: {
     fontSize: 14,
     color: 'black',
-    textAlign: 'center'
+    textAlign: 'center',
   },
   modalContainer: {
     flex: 1,
     width: '100%',
-    height: '100%'
+    height: '100%',
   },
   modalExitButton: {
     zIndex: 2,
@@ -112,13 +116,13 @@ const styles = StyleSheet.create({
     right: 10,
     padding: 10,
     borderRadius: 15,
-    backgroundColor: 'white'
+    backgroundColor: 'white',
   },
   iconContainer: {
     backgroundColor: 'white',
     borderRadius: 10,
-    padding: 5
-  }
-})
+    padding: 5,
+  },
+});
 
-export default CustomMarker
+export default CustomMarker;

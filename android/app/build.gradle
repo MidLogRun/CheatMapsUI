@@ -74,7 +74,7 @@ android {
 
     compileSdkVersion rootProject.ext.compileSdkVersion
 
-    namespace "com.myapp"
+    namespace "com.CheatMaps"
     defaultConfig {
         applicationId "com.CheatMaps"
         minSdkVersion rootProject.ext.minSdkVersion
